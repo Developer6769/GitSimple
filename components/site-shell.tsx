@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Bookmark, ChevronRight, Command, GitBranch, GitFork, Github, Home, Map, Menu, Moon, Sun, TerminalSquare, X } from "lucide-react";
+import { BookOpen, Bookmark, ChevronRight, Command, GitBranch, GitFork, Github, Home, Info, Map, Menu, Moon, Sun, TerminalSquare, X } from "lucide-react";
 import { useState } from "react";
 import { AppStateProvider, useAppState } from "@/components/app-state";
 import { SearchBox } from "@/components/search-box";
@@ -14,6 +14,7 @@ const navItems = [
   { href: "/terminal", label: "Terminal playground", icon: TerminalSquare },
   { href: "/roadmap", label: "Learning roadmap", icon: Map },
   { href: "/bookmarks", label: "Bookmarks", icon: Bookmark },
+  { href: "/about", label: "About this site", icon: Info },
 ];
 
 function ShellContent({ children }: { children: React.ReactNode }) {
