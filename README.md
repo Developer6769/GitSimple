@@ -38,28 +38,27 @@ npm run typecheck
 
 ### Project license
 
-No project license has been selected, and this repository does not currently include a `LICENSE` file. No license for reusing or redistributing the GitSimple project is granted by this README.
+The original GitSimple project files are made available under the MIT License. See [`LICENSE`](./LICENSE) for the complete terms and copyright notice. This license does not replace the licenses of third-party software or assets.
 
 ### Certificates
 
 No application certificate files were supplied for GitSimple. Local development does not require one; production TLS is normally configured by the hosting provider. Never commit private keys to this repository.
 
-### Direct dependency license notices
+### Third-party dependency licenses
 
-These are the license identifiers declared by the direct dependencies in the installed package metadata:
+[`THIRD_PARTY_NOTICES.txt`](./THIRD_PARTY_NOTICES.txt) contains the declared license and available original license/notice text for every installed npm package, including transitive and development dependencies. Regenerate it after dependency changes with:
 
-| Package | License |
-| --- | --- |
-| `lucide-react` | ISC |
-| `next` | MIT |
-| `react` | MIT |
-| `react-dom` | MIT |
-| `@types/node` | MIT |
-| `@types/react` | MIT |
-| `@types/react-dom` | MIT |
-| `autoprefixer` | MIT |
-| `postcss` | MIT |
-| `tailwindcss` | MIT |
-| `typescript` | Apache-2.0 |
+```bash
+npm install
+npm run licenses
+```
 
-This is an inventory of direct dependencies, not every transitive package. Dependency license texts, copyright notices, and other attributions remain with their original packages in the installed dependency tree; do not remove or alter them when redistributing those packages. The lockfile records dependency versions but does not replace their license texts. No dependency license copies were present in the project root to move or edit.
+The inventory reports packages whose installed folders do not include a recognizable license text; verify those with their upstream maintainers before redistribution. The lockfile records dependency versions but does not replace license notices.
+
+### Font licenses
+
+The site loads Inter and JetBrains Mono from Google Fonts. Their SIL Open Font License 1.1 texts and copyright notices are preserved in [`licenses/`](./licenses/).
+
+### Preserving notices and certificates
+
+Do not remove or alter the project MIT notice or third-party copyright/license notices when redistributing applicable copies. No application certificate files were supplied; local development does not require certificates. Configure production TLS through the hosting provider, and never commit private keys.
