@@ -56,7 +56,7 @@ function ShellContent({ children }: { children: React.ReactNode }) {
       <main className="min-w-0 flex-1 py-7 md:py-9">
         <div className="mb-5 md:hidden"><SearchBox compact /></div>
         {children}
-        <footer className="mt-16 border-t border-[var(--border)] py-6 text-center text-[11px] text-[var(--muted)]">GitSimple · A practical handbook for your next Git problem.</footer>
+        <footer className="mt-16 border-t border-[var(--border)] py-6 text-center text-[11px] text-[var(--muted)]"><div>GitSimple · A practical handbook for your next Git problem.</div><div className="mt-1 text-[10px]">Made by Angel Angelov · 2026</div></footer>
       </main>
     </div>
   </div>;
