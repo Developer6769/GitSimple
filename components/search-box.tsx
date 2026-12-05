@@ -27,7 +27,7 @@ export function SearchBox({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className={`relative ${compact ? "w-full" : "w-full max-w-[410px]"}`}>
-      <form className={`flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--code)] px-3 focus-within:border-[var(--accent)] ${compact ? "h-12" : "h-9"}`} onSubmit={(event) => { event.preventDefault(); submit(); }}>
+      <form className={`flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--code)] px-3 focus-within:border-[var(--accent)] ${compact ? "h-12" : "h-9"}`} onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <Search size={16} className="shrink-0 text-[var(--muted)]" />
         <input ref={inputRef} value={query} onChange={(event) => { setQuery(event.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }} placeholder={compact ? "Search guides, problems, commands..." : "Search guides & commands..."} aria-label="Search guides and commands" className="min-w-0 flex-1 bg-transparent text-[13px] text-[var(--text)] outline-none placeholder:text-[var(--muted)]" />
         {query ? <button type="button" onClick={() => { setQuery(""); setOpen(false); inputRef.current?.focus(); }} aria-label="Clear search"><X size={14} className="text-[var(--muted)]" /></button> : !compact && <kbd className="hidden rounded border border-[var(--border)] px-1.5 py-0.5 text-[10px] text-[var(--muted)] sm:block">/</kbd>}

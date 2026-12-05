@@ -58,9 +58,9 @@ function ShellContent({ children }: { children: React.ReactNode }) {
         {children}
         <footer className="mt-16 border-t border-[var(--border)] py-5 text-[var(--muted)]">
           <div className="flex flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
-            <p className="m-0 text-[11px]">GitSimple <span className="px-1 text-[var(--border)]">·</span> A practical handbook for your next Git problem.</p>
+            <p className="m-0 text-[11px]">GitSimple <span className="px-1 text-[var(--border)]">·</span> A practical handbook for your next Git problem. For educational purposes only.</p>
             <div className="flex flex-col gap-1 text-[10px] sm:items-end">
-              <span>For educational purposes only.</span>
+            
               <span>Made by Angel Angelov · 2026</span>
             </div>
           </div>
