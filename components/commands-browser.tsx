@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AlertTriangle, BookMarked, BookOpen, Search, Terminal, X } from "lucide-react";
-import { commands } from "@/lib/content";
+import { commands, matchesSearch } from "@/lib/content";
 import { CodeBlock } from "@/components/ui";
 
 const topics = ["All topics", "Setup & inspect", "Stage & save", "History & branches", "Undo & recovery", "Remote & collaboration", "GitHub features"];
@@ -21,8 +21,8 @@ export function CommandsBrowser({ initialSearch }: { initialSearch: string }) {
   const [kind, setKind] = useState("All");
   const [topic, setTopic] = useState("All topics");
   const filtered = useMemo(() => commands.filter((command) => {
-    const text = `${command.name} ${command.description} ${command.syntax} ${command.example} ${command.args.join(" ")} ${command.when} ${command.related.join(" ")} ${command.mistakes}`.toLowerCase();
-    return text.includes(query.trim().toLowerCase())
+    const text = `${command.name} ${command.description} ${command.syntax} ${command.example} ${command.args.join(" ")} ${command.when} ${command.related.join(" ")} ${command.mistakes}`;
+    return matchesSearch(text, query)
       && (kind === "All" || command.kind === kind)
       && (topic === "All topics" || getTopic(command) === topic);
   }), [query, kind, topic]);

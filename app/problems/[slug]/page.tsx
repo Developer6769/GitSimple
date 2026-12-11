@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, CircleHelp, Clock3, Lightbulb, ListTree, ShieldAlert, Sparkles } from "lucide-react";
@@ -24,6 +25,13 @@ function describeToken(token: string, command: string, explanation: string) {
 
 export function generateStaticParams() {
   return problems.map((problem) => ({ slug: problem.slug }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const problem = getProblem(slug);
+  if (!problem) return {};
+  return { title: `${problem.title} — GitSimple`, description: problem.description };
 }
 
 export default async function ProblemPage({ params }: { params: Promise<{ slug: string }> }) {

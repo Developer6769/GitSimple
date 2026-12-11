@@ -19,7 +19,7 @@ export default function RoadmapPage() {
       {current && <Link href={`/problems/${current.slug}`} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3 py-2 text-xs font-semibold text-[#0d1117] hover:opacity-90"><Sparkles size={14} />Continue: {current.title}<ArrowRight size={13} /></Link>}
     </div>
     <div className="relative">
-      <div className="absolute bottom-8 left-[19px] top-8 w-px bg-[var(--border)]" />
+      <div className="absolute bottom-8 left-[36px] top-8 w-px bg-[var(--border)]" />
       <div className="space-y-3">{roadmap.map((lesson, index) => {
         const done = completed.includes(lesson.slug);
         const isCurrent = current?.slug === lesson.slug;

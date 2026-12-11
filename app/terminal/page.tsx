@@ -11,11 +11,15 @@ const examples = ["git init", "git status", "git add .", 'git commit -m "Add hom
 function runCommand(raw: string, state: SimState): { output: string; state: SimState; tone?: TerminalLine["tone"] } {
   const command = raw.trim();
   if (command === "git help" || command === "git --help") return { output: "GitSimple practice terminal\nSupported: git init, git status, git add ., git commit -m \"message\", git log, git branch, git switch [ -c ] <name>, git help\nThis is a simulation. No system commands are executed.", state };
-  if (command === "git init") return { output: state.initialized ? "Reinitialized existing Git repository (simulated)." : "Initialized empty Git repository in ./my-project/.git/\nTry `git status` to see what Git is tracking.", state: { ...state, initialized: true, staged: false, branches: ["main"], current: "main" }, tone: "green" };
+  if (command === "git init") {
+    // Re-initializing an existing repository keeps its branches, commits, and staged changes.
+    if (state.initialized) return { output: "Reinitialized existing Git repository in ./my-project/.git/", state, tone: "green" };
+    return { output: "Initialized empty Git repository in ./my-project/.git/\nTry `git status` to see what Git is tracking.", state: { ...state, initialized: true, staged: false, branches: ["main"], current: "main" }, tone: "green" };
+  }
   if (command === "git status") {
     if (!state.initialized) return { output: "fatal: not a git repository (or any of the parent directories): .git\nTip: run `git init` to start tracking this project.", state, tone: "yellow" };
     const status = state.staged
-      ? "\nChanges to be committed:\n  (use \"git restore --staged <file>...\" to unstage)\n\tnew file:   index.html"
+      ? `\nChanges to be committed:\n  (use "git restore --staged <file>..." to unstage)\n\t${state.commits.length ? "modified" : "new file"}:   index.html`
       : state.commits.length
         ? "\nnothing to commit, working tree clean"
         : "\nUntracked files:\n  (use \"git add <file>...\" to include in what will be committed)\n\tindex.html";
@@ -29,7 +33,8 @@ function runCommand(raw: string, state: SimState): { output: string; state: SimS
   if (commitMatch) {
     if (!state.initialized) return { output: "fatal: not a git repository. Run `git init` first.", state, tone: "yellow" };
     if (!state.staged) return { output: "On branch " + state.current + "\nnothing to commit\nTip: stage changes with `git add .` before committing.", state };
-    const message = commitMatch[1].slice(1, -1);
+    const message = commitMatch[1].slice(1, -1).replace(/\\(.)/g, "$1");
+    if (!message.trim()) return { output: "Aborting commit due to empty commit message.\nTip: describe what changed, e.g. `git commit -m \"Add homepage\"`.", state, tone: "yellow" };
     const hash = Math.random().toString(16).slice(2, 9);
     const commits = [`${hash} ${message}`, ...state.commits];
     return { output: `[${state.current} ${hash}] ${message}\n 1 file changed, 1 insertion(+)\nYour checkpoint is saved locally.`, state: { ...state, staged: false, commits }, tone: "green" };
@@ -37,7 +42,14 @@ function runCommand(raw: string, state: SimState): { output: string; state: SimS
   if (command === "git commit" || command.startsWith("git commit ")) return { output: 'Use `git commit -m "Describe your change"` and stage files first with `git add .`.', state, tone: "yellow" };
   if (command === "git log" || command === "git log --oneline") {
     if (!state.initialized || state.commits.length === 0) return { output: "No commits yet.\nTip: stage a change and create your first commit.", state };
-    return { output: state.commits.map((commit) => `commit ${commit}`).join("\n"), state };
+    if (command === "git log --oneline") return { output: state.commits.join("\n"), state };
+    return {
+      output: state.commits.map((commit) => {
+        const [hash, ...words] = commit.split(" ");
+        return `commit ${hash}\n\n    ${words.join(" ")}`;
+      }).join("\n\n"),
+      state,
+    };
   }
   if (command === "git branch") {
     if (!state.initialized) return { output: "fatal: not a git repository. Run `git init` first.", state, tone: "yellow" };
@@ -51,6 +63,7 @@ function runCommand(raw: string, state: SimState): { output: string; state: SimS
       if (state.branches.includes(name)) return { output: `fatal: a branch named '${name}' already exists.`, state, tone: "yellow" };
       return { output: `Switched to a new branch '${name}'`, state: { ...state, branches: [...state.branches, name], current: name }, tone: "green" };
     }
+    if (name === state.current) return { output: `Already on '${name}'`, state };
     if (!state.branches.includes(name)) return { output: `fatal: invalid reference: ${name}\nTip: create it with \`git switch -c ${name}\`.`, state, tone: "yellow" };
     return { output: `Switched to branch '${name}'`, state: { ...state, current: name }, tone: "green" };
   }
@@ -63,6 +76,7 @@ export default function TerminalPage() {
   const [lines, setLines] = useState<TerminalLine[]>([{ output: "Welcome to the GitSimple practice terminal.\nThis is a safe simulation — no commands run on your computer.\nType `git help` to see what you can try.", tone: "muted" }]);
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const commandCount = useMemo(() => lines.filter((line) => line.input).length, [lines]);
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -74,7 +88,7 @@ export default function TerminalPage() {
     setInput("");
     requestAnimationFrame(() => bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
-  function reset() { setState(initialState); setLines([{ output: "Simulation reset. Start with `git init`.\nNothing has been changed on your computer.", tone: "muted" }]); }
+  function reset() { setState(initialState); setInput(""); setLines([{ output: "Simulation reset. Start with `git init`.\nNothing has been changed on your computer.", tone: "muted" }]); }
   return <div className="mx-auto max-w-[900px]">
     <div className="mb-7"><div className="eyebrow">Practice safely</div><h1 className="mt-2 text-2xl font-semibold tracking-tight">Terminal playground</h1><p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">Try basic Git commands and see what they do. This is a small simulation — it does not execute system commands or access your files.</p></div>
     <div className="mb-4 grid gap-3 sm:grid-cols-3">
@@ -89,11 +103,11 @@ export default function TerminalPage() {
         </div>)}
         <div ref={bottomRef} />
       </div>
-      <form onSubmit={submit} className="flex items-center gap-2 border-t border-[#30363d] px-4 py-3 font-mono text-[12px]"><span className="shrink-0 text-[#3fb950]">$</span><input autoComplete="off" spellCheck={false} aria-label="Enter a simulated Git command" value={input} onChange={(event) => setInput(event.target.value)} className="min-w-0 flex-1 bg-transparent text-[#e6edf3] outline-none placeholder:text-[#59636e]" placeholder="type a supported Git command..." /><button disabled={!input.trim()} className="grid h-8 w-8 place-items-center rounded-md bg-[#a78bfa] text-[#0d1117] disabled:opacity-40" aria-label="Run simulated command"><Play size={13} fill="currentColor" /></button></form>
+      <form onSubmit={submit} className="flex items-center gap-2 border-t border-[#30363d] px-4 py-3 font-mono text-[12px]"><span className="shrink-0 text-[#3fb950]">$</span><input ref={inputRef} autoComplete="off" spellCheck={false} aria-label="Enter a simulated Git command" value={input} onChange={(event) => setInput(event.target.value)} className="min-w-0 flex-1 bg-transparent text-[#e6edf3] outline-none placeholder:text-[#59636e]" placeholder="type a supported Git command..." /><button disabled={!input.trim()} className="grid h-8 w-8 place-items-center rounded-md bg-[#a78bfa] text-[#0d1117] disabled:opacity-40" aria-label="Run simulated command"><Play size={13} fill="currentColor" /></button></form>
     </div>
     <div className="mt-3 flex items-start gap-2 rounded-lg border border-[color-mix(in_srgb,var(--green)_25%,var(--border))] bg-[color-mix(in_srgb,var(--green)_5%,var(--panel))] p-3 text-[11px] text-[var(--muted)]"><ShieldCheck size={14} className="mt-0.5 shrink-0 text-[var(--green)]" /><span><strong className="text-[var(--text)]">Safe by design:</strong> only the supported Git patterns are interpreted; everything else gets a teaching tip. No shell, filesystem, or network access.</span></div>
     <div className="mt-7 grid gap-5 md:grid-cols-[1fr_260px]">
-      <div><h2 className="text-sm font-semibold">Try these commands</h2><p className="mt-1 text-xs text-[var(--muted)]">Click a suggestion to fill it in, then press Enter or Run.</p><div className="mt-3 flex flex-wrap gap-2">{examples.map((example) => <button key={example} onClick={() => setInput(example)} className="rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 font-mono text-[10px] text-[var(--accent)] hover:border-[var(--accent)]">{example}</button>)}</div>
+      <div><h2 className="text-sm font-semibold">Try these commands</h2><p className="mt-1 text-xs text-[var(--muted)]">Click a suggestion to fill it in, then press Enter or Run.</p><div className="mt-3 flex flex-wrap gap-2">{examples.map((example) => <button key={example} onClick={() => { setInput(example); inputRef.current?.focus(); }} className="rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 font-mono text-[10px] text-[var(--accent)] hover:border-[var(--accent)]">{example}</button>)}</div>
         <div className="mt-5 flex items-center gap-2 text-[11px] text-[var(--muted)]"><Lightbulb size={14} className="text-[#e3b341]" />Commands entered: {commandCount}. Try the sequence init → status → add → commit → log.</div>
       </div>
       <div className="surface rounded-xl p-4"><div className="text-xs font-semibold">Supported commands</div><div className="mt-2 space-y-1.5 font-mono text-[10px] text-[var(--muted)]">{["git init", "git status", "git add .", 'git commit -m "message"', "git log", "git branch", "git switch <name>", "git switch -c <name>", "git help"].map((item) => <div key={item}>· {item}</div>)}</div></div>

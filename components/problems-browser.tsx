@@ -2,15 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { Filter, Search, X } from "lucide-react";
-import { categoryList, problems } from "@/lib/content";
+import { categoryList, matchesSearch, problems } from "@/lib/content";
 import { ProblemCard } from "@/components/ui";
 
 export function ProblemsBrowser({ initialSearch, initialCategory }: { initialSearch: string; initialCategory: string }) {
   const [query, setQuery] = useState(initialSearch);
   const [category, setCategory] = useState(initialCategory);
   const filtered = useMemo(() => problems.filter((item) => {
-    const text = `${item.title} ${item.description} ${item.category} ${item.steps.map((step) => `${step.command} ${step.explanation}`).join(" ")}`.toLowerCase();
-    return (category === "All guides" || item.category === category) && text.includes(query.toLowerCase().trim());
+    const text = `${item.title} ${item.description} ${item.category} ${item.steps.map((step) => `${step.command} ${step.explanation}`).join(" ")}`;
+    return (category === "All guides" || item.category === category) && matchesSearch(text, query);
   }), [category, query]);
   return <div>
     <div className="surface mb-5 rounded-xl p-3">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Bookmark, ChevronRight, Command, GitBranch, GitFork, Github, Home, Info, Map, Menu, Moon, Sun, TerminalSquare, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppStateProvider, useAppState } from "@/components/app-state";
 import { SearchBox } from "@/components/search-box";
 
@@ -21,8 +21,9 @@ function ShellContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { theme, toggleTheme } = useAppState();
   const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => setMobileOpen(false), [pathname]);
   return <div className="min-h-screen">
-    <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_95%,transparent)] backdrop-blur">
       <div className="page-wrap flex h-[62px] items-center gap-4">
         <button className="mr-1 rounded-md p-2 text-[var(--muted)] hover:bg-[var(--panel)] lg:hidden" onClick={() => setMobileOpen((value) => !value)} aria-label={mobileOpen ? "Close menu" : "Open menu"}>{mobileOpen ? <X size={19} /> : <Menu size={19} />}</button>
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
@@ -38,7 +39,7 @@ function ShellContent({ children }: { children: React.ReactNode }) {
       </div>
     </header>
     <div className="page-wrap flex min-h-[calc(100vh-62px)] gap-8">
-      <aside className={`${mobileOpen ? "fixed inset-x-0 top-[62px] z-20 block border-b border-[var(--border)] bg-[var(--bg)] px-4 pb-5 pt-4 shadow-xl" : "hidden"} w-full shrink-0 lg:sticky lg:top-[62px] lg:block lg:h-[calc(100vh-62px)] lg:w-[210px] lg:border-r lg:border-[var(--border)] lg:bg-transparent lg:px-0 lg:pt-8 lg:shadow-none`}>
+      <aside className={`${mobileOpen ? "fixed inset-x-0 top-[62px] z-20 block max-h-[calc(100vh-62px)] overflow-y-auto border-b border-[var(--border)] bg-[var(--bg)] px-4 pb-5 pt-4 shadow-xl lg:max-h-none lg:overflow-visible" : "hidden"} w-full shrink-0 lg:sticky lg:top-[62px] lg:block lg:h-[calc(100vh-62px)] lg:w-[210px] lg:border-r lg:border-[var(--border)] lg:bg-transparent lg:px-0 lg:pt-8 lg:shadow-none`}>
         <div className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-[var(--muted)]">Learn Git</div>
         <div className="space-y-1">
           {navItems.map(({ href, label, icon: Icon }) => {

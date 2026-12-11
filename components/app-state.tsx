@@ -13,24 +13,35 @@ type AppStateValue = {
 
 const AppState = createContext<AppStateValue | null>(null);
 
+function readStringList(key: string): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [bookmarks, setBookmarks] = useState<string[]>([]);
   const [completed, setCompleted] = useState<string[]>([]);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("gitsimple-theme");
-    const savedBookmarks = localStorage.getItem("gitsimple-bookmarks");
-    const savedCompleted = localStorage.getItem("gitsimple-progress");
     if (savedTheme === "light" || savedTheme === "dark") setTheme(savedTheme);
-    if (savedBookmarks) setBookmarks(JSON.parse(savedBookmarks) as string[]);
-    if (savedCompleted) setCompleted(JSON.parse(savedCompleted) as string[]);
+    setBookmarks(readStringList("gitsimple-bookmarks"));
+    setCompleted(readStringList("gitsimple-progress"));
+    setLoaded(true);
   }, []);
 
   useEffect(() => {
+    // Wait until the saved theme has been read, otherwise the default would overwrite it.
+    if (!loaded) return;
     document.documentElement.dataset.theme = theme;
     localStorage.setItem("gitsimple-theme", theme);
-  }, [theme]);
+  }, [theme, loaded]);
 
   const value = useMemo<AppStateValue>(() => ({
     theme,
